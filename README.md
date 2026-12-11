@@ -6,7 +6,6 @@ Firmware PlatformIO cho robot mini ESP32 gồm hai động cơ DC qua TB6612FNG 
 
 - [Tài liệu hệ thống Robot Mini](docs/KienTrucVaLuongHoatDong.md): kiến trúc, phần cứng, thuật toán, giao thức và vận hành.
 - [Hướng dẫn tương tác và tra cứu mã nguồn](docs/HuongDanTuongTacVaMaNguon.md): use case, sơ đồ trình tự và giải thích các hàm.
-- [Hướng dẫn cho AI agent](AGENTS.md): ranh giới kiến trúc, quy tắc sửa mã và kiểm tra.
 
 ## Biên dịch và nạp
 
