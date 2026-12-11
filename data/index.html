@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#0b1120">
+  <meta name="description" content="Buồng lái điều khiển robot mini qua Wi-Fi nội bộ.">
+  <title>Buồng lái Robot Mini</title>
+  <link rel="stylesheet" href="/giaoDien.css">
+  <script src="/giaoDien.js" defer></script>
+</head>
+<body>
+  <main class="buong-lai">
+    <header class="thanh-hud">
+      <div class="nhom-hud ket-noi-hud">
+        <span id="trangThaiKetNoi" class="nhan-trang-thai dang-ngat">Đang ngắt kết nối</span>
+        <span class="nhan-nho">Mạng <strong id="cheDoMang">—</strong></span>
+        <span id="hienThiPing" class="ping chua-co-ping">Ping — ms</span>
+      </div>
+      <div class="nhom-hud quyen-hud">
+        <span class="nhan-nho">Vai trò <strong id="vaiTroHienThi">Chưa đăng nhập</strong></span>
+        <span class="nhan-nho">Chủ lái <strong id="chuLaiHienThi">Trống</strong></span>
+        <button id="nutDoiQuyen" class="nut nut-phu" type="button">Đổi quyền</button>
+        <button id="nutCaiDat" class="nut nut-phu" type="button" disabled
+                title="Cân bằng bánh xe và giới hạn góc tay gắp; chỉ lưu tạm trong RAM">Cài đặt</button>
+        <button id="nutNhanQuyen" class="nut nut-nhan-quyen an" type="button">Nhận quyền lái</button>
+        <button id="nutChiemQuyen" class="nut nut-chiem-quyen an" type="button">Chiếm quyền</button>
+        <button id="nutNhaQuyen" class="nut nut-phu an" type="button">Nhả quyền</button>
+        <button id="nutToanManHinh" class="nut nut-phu" type="button">Toàn màn hình</button>
+        <button id="nutEstop" class="nut nut-estop" type="button" disabled>Dừng khẩn cấp</button>
+      </div>
+    </header>
+
+    <section class="bang-dieu-khien" aria-label="Buồng lái điều khiển robot">
+      <section class="cot cot-trai" aria-label="Điều khiển lái và xoay">
+        <div class="the dieu-khien-trai">
+          <div class="tieu-de-the">
+            <div>
+              <p class="nhan-muc">ĐIỀU KHIỂN BÊN TRÁI</p>
+            </div>
+            <span class="gia-tri-lon" id="giaTriLai">0</span>
+          </div>
+
+          <div class="nhom-can-gat">
+            <div class="nhan-can-gat">
+              <span>Quay tại chỗ</span>
+              <strong id="giaTriXoay">0</strong>
+            </div>
+            <div id="canXoay" class="can-gat can-ngang can-xoay khoa-dieu-khien" role="slider"
+                 aria-label="Quay tại chỗ" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+              <span class="dau-can trai">TRÁI</span>
+              <span class="dau-can phai">PHẢI</span>
+              <span class="tay-can"></span>
+            </div>
+          </div>
+
+          <div class="vo-lang-vung">
+            <div class="chon-kieu-lai" role="group" aria-label="Chọn cách đánh lái">
+              <button id="nutKieuVoLang" class="nut-kieu-lai dang-chon" type="button"
+                      aria-pressed="true">Vô lăng</button>
+              <button id="nutKieuThanhNgang" class="nut-kieu-lai" type="button"
+                      aria-pressed="false">Thanh ngang</button>
+            </div>
+            <div class="khung-vo-lang">
+              <div id="canLai" class="can-gat can-lai khoa-dieu-khien" role="slider"
+                   aria-label="Đánh lái bằng vô lăng" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+                <span class="vach-tam-vo-lang" aria-hidden="true"></span>
+                <span class="duong-ngang-lai" aria-hidden="true"></span>
+                <span class="tay-can" aria-hidden="true"></span>
+                <svg id="bieuTuongVoLang" class="bieu-tuong-vo-lang" viewBox="0 0 200 200" aria-hidden="true">
+                  <!-- Vành ngoài vô lăng -->
+                  <circle class="vanh-vo-lang" cx="100" cy="100" r="82"></circle>
+                  <circle class="vien-vo-lang" cx="100" cy="100" r="82"></circle>
+                  <!-- Điểm đánh dấu 12 giờ (giống vô lăng thể thao) -->
+                  <path class="vach-12-gio" d="M94 11h12v14H94z"></path>
+                  <!-- 3 chấu vô lăng ô tô (trái, phải, dưới) -->
+                  <path class="chau-vo-lang" d="M26 96 L74 96 L78 112 L30 110 Z"></path>
+                  <path class="chau-vo-lang" d="M174 96 L126 96 L122 112 L170 110 Z"></path>
+                  <path class="chau-vo-lang" d="M88 124 L112 124 L116 174 L84 174 Z"></path>
+                  <!-- Gờ nắm tay 9 giờ và 3 giờ -->
+                  <path class="go-nam-tay" d="M22 76 C17 90 17 110 22 124"></path>
+                  <path class="go-nam-tay" d="M178 76 C183 90 183 110 178 124"></path>
+                  <!-- Trục còi ở giữa -->
+                  <circle class="truc-coi" cx="100" cy="104" r="30"></circle>
+                  <circle class="logo-coi" cx="100" cy="104" r="11"></circle>
+                </svg>
+              </div>
+            </div>
+            <div class="nhan-can-gat nhan-lai">
+              <span>Đánh lái</span>
+              <strong id="giaTriLaiPhu">0</strong>
+            </div>
+            <p id="ghiChuLai" class="ghi-chu">Xoay vành vô lăng để đánh lái (chỉ bẻ lái khi có ga). Thả tay vô lăng tự trả thẳng.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="cot cot-giua" aria-label="Trạng thái và cấp số">
+        <div class="the trung-tam">
+          <div class="tieu-de-the tieu-de-trung-tam">
+            <div>
+              <p class="nhan-muc">BẢNG ĐIỀU KHIỂN</p>
+              <h1>Robot Mini</h1>
+            </div>
+            <span id="trangThaiRobot" class="nhan-trang-thai dang-cho">CHỜ LỆNH</span>
+          </div>
+
+          <div class="dong-ho-vung">
+            <svg class="dong-ho" viewBox="0 0 260 155" role="img" aria-label="Đồng hồ tốc độ hai bánh">
+              <path class="vong-dong-ho" d="M35 130 A95 95 0 0 1 225 130"></path>
+              <path class="vach-dong-ho" d="M42 117l-10-4M66 74l-8-8M130 42V29M194 74l8-8M218 117l10-4"></path>
+              <line id="kimDongHo" class="kim-dong-ho" x1="130" y1="130" x2="130" y2="48"></line>
+              <circle cx="130" cy="130" r="7" class="tam-kim"></circle>
+              <text x="130" y="106" text-anchor="middle" class="so-dong-ho" id="tocDoTrungBinh">0</text>
+              <text x="130" y="124" text-anchor="middle" class="don-vi-dong-ho">TỐC ĐỘ %</text>
+            </svg>
+          </div>
+
+          <div class="thong-so-banh">
+            <div class="thong-so-banh-item">
+              <span class="diem-mau mau-trai"></span>
+              <span>Bánh trái</span>
+              <strong id="tocDoTrai">0%</strong>
+              <small>PWM <b id="pwmTrai">0</b></small>
+            </div>
+            <div class="thong-so-banh-item">
+              <span class="diem-mau mau-phai"></span>
+              <span>Bánh phải</span>
+              <strong id="tocDoPhai">0%</strong>
+              <small>PWM <b id="pwmPhai">0</b></small>
+            </div>
+          </div>
+
+          <div class="chon-cap-so">
+            <p class="nhan-muc">CHỌN CẤP SỐ</p>
+            <div class="cac-cap-so" role="group" aria-label="Chọn cấp số">
+              <button class="nut-cap-so" data-cap-so="1" type="button"><strong>SỐ 1</strong><span>Chậm · gắp đồ</span></button>
+              <button class="nut-cap-so dang-chon" data-cap-so="2" type="button"><strong>SỐ 2</strong><span>Chuẩn</span></button>
+              <button class="nut-cap-so" data-cap-so="3" type="button"><strong>SỐ 3</strong><span>Nhanh</span></button>
+            </div>
+          </div>
+
+          <div class="tay-gap-vung">
+            <div class="tieu-de-tay-gap">
+              <div>
+                <p class="nhan-muc">TAY GẮP VÔ CẤP</p>
+                <h2>Tay gắp</h2>
+              </div>
+              <strong id="gocServo" class="goc-servo">45.0°</strong>
+            </div>
+            <svg class="minh-hoa-tay-gap" viewBox="0 0 240 120" role="img" aria-label="Minh họa càng tay gắp">
+              <path class="than-gap" d="M96 8h48v24h-48zM108 30h24v20h-24z"></path>
+              <circle class="khop-gap" cx="120" cy="52" r="9"></circle>
+              <path id="cangTrai" class="cang-gap" d="M112 52L100 92L111 102"></path>
+              <path id="cangPhai" class="cang-gap" d="M128 52L140 92L129 102"></path>
+              <path class="vat-gap" d="M105 107h30"></path>
+            </svg>
+          </div>
+
+          <div class="cuoi-trung-tam">
+            <span id="thongBaoNgan" class="thong-bao-ngan" role="status" aria-live="polite">Chọn vai trò để kết nối robot.</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="cot cot-phai" aria-label="Điều khiển ga và tay gắp">
+        <div class="the dieu-khien-phai">
+          <div class="tieu-de-the">
+            <div>
+              <p class="nhan-muc">ĐIỀU KHIỂN BÊN PHẢI</p>
+            </div>
+          </div>
+
+          <div class="hai-can-doc">
+            <div class="cot-can-doc">
+              <div class="nhan-can-gat">
+                <strong id="giaTriGap">0</strong>
+              </div>
+              <span class="nhan-dau-doc dau-nha">NHẢ RA</span>
+              <div id="canGap" class="can-gat can-doc can-gap khoa-dieu-khien" role="slider"
+                   aria-label="Tốc độ tay gắp" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+                <span class="duong-doc" aria-hidden="true"></span>
+                <span class="vach-giua-doc" aria-hidden="true"></span>
+                <span class="tay-can"></span>
+              </div>
+              <span class="nhan-dau-doc dau-kep">KẸP VÀO</span>
+            </div>
+
+            <div class="cot-can-doc">
+              <div class="nhan-can-gat">
+                <strong id="giaTriGa">0</strong>
+              </div>
+              <span class="nhan-dau-doc dau-tien">TIẾN</span>
+              <div id="canGa" class="can-gat can-doc can-ga khoa-dieu-khien" role="slider"
+                   aria-label="Ga tiến lùi" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+                <span class="duong-doc" aria-hidden="true"></span>
+                <span class="vach-giua-doc" aria-hidden="true"></span>
+                <span class="tay-can"></span>
+              </div>
+              <span class="nhan-dau-doc dau-lui">LÙI</span>
+            </div>
+          </div>
+          <p class="ghi-chu ghi-chu-phai">Kéo nhẹ để đi/gắp chậm, kéo xa để chạy nhanh. Thả tay để dừng.</p>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <div id="lopDangNhap" class="lop-phu" role="dialog" aria-modal="true" aria-labelledby="tieuDeDangNhap">
+    <form id="bieuMauDangNhap" class="hop-thoai">
+      <p class="nhan-muc">KẾT NỐI ROBOT</p>
+      <h2 id="tieuDeDangNhap">Chọn vai trò</h2>
+      <label for="chonVaiTro">Vai trò truy cập</label>
+      <select id="chonVaiTro" name="vaiTro">
+        <option value="DIEU_KHIEN">Điều khiển</option>
+        <option value="QUAN_TRI">Quản trị</option>
+        <option value="XEM">Xem trực tiếp</option>
+      </select>
+      <label id="nhanMaPin" for="maPin">Mã PIN</label>
+      <input id="maPin" name="maPin" type="password" inputmode="numeric" autocomplete="off" maxlength="16" placeholder="Nhập mã PIN">
+      <p class="ghi-chu">Vai trò xem không cần mã PIN. Robot tạo mạng nội bộ; Internet không cần thiết.</p>
+      <button id="nutKetNoi" class="nut nut-chinh" type="submit">Kết nối</button>
+      <button id="nutHuyDangNhap" class="nut nut-phu an" type="button">Quay lại buồng lái</button>
+    </form>
+  </div>
+
+  <div id="lopCaiDat" class="lop-phu an" role="dialog" aria-modal="true" aria-labelledby="tieuDeCaiDat">
+    <form id="bieuMauCaiDat" class="hop-thoai hop-cai-dat">
+      <button id="nutDongCaiDat" class="nut-dong" type="button" aria-label="Đóng cài đặt">×</button>
+      <p class="nhan-muc">CHỈ LƯU TẠM TRONG RAM</p>
+      <h2 id="tieuDeCaiDat">Cài đặt tạm thời</h2>
+      <p class="ghi-chu">Cân chỉnh độ lệch bánh xe và giới hạn góc an toàn của tay gắp. Các thay đổi chỉ có hiệu lực đến khi khởi động lại robot.</p>
+      <div class="luoi-cai-dat">
+        <label for="heSoTrai">Cân bằng bánh trái
+          <input id="heSoTrai" type="number" min="0.5" max="1.5" step="0.01" value="1.00">
+        </label>
+        <label for="heSoPhai">Cân bằng bánh phải
+          <input id="heSoPhai" type="number" min="0.5" max="1.5" step="0.01" value="1.00">
+        </label>
+        <label for="gocKepAnToan">Góc kẹp an toàn (°)
+          <input id="gocKepAnToan" type="number" min="0" max="90" step="1" value="0">
+        </label>
+        <label for="gocMoAnToan">Góc mở an toàn (°)
+          <input id="gocMoAnToan" type="number" min="0" max="90" step="1" value="90">
+        </label>
+      </div>
+      <p class="canh-bao-cai-dat">Firmware chỉ chấp nhận giới hạn góc nếu góc Servo hiện tại đang nằm trong khoảng mới chọn. Hãy kiểm tra góc hiện tại trước khi áp dụng.</p>
+      <button class="nut nut-chinh" type="submit">Áp dụng trong RAM</button>
+    </form>
+  </div>
+
+  <div id="vungToast" class="vung-toast" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>
