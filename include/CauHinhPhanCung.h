@@ -11,7 +11,20 @@ constexpr uint8_t CHAN_PWMA = 25;
 constexpr uint8_t CHAN_BIN1 = 33;
 constexpr uint8_t CHAN_BIN2 = 14;
 constexpr uint8_t CHAN_PWMB = 32;
-constexpr uint8_t CHAN_SERVO = 18;
+constexpr uint8_t CHAN_SERVO = 22;
+
+constexpr uint8_t CHAN_SD_CS = 5;
+constexpr uint8_t CHAN_SD_CLK = 18;
+constexpr uint8_t CHAN_SD_MISO = 19;
+constexpr uint8_t CHAN_SD_MOSI = 23;
+constexpr char THU_MUC_LOG_SD[] = "/robot_logs_v2";
+constexpr uint32_t TAN_SO_SPI_SD_HZ = 4000000;
+constexpr uint32_t KICH_THUOC_TEP_LOG_TOI_DA = 131072;
+constexpr uint32_t TONG_DUNG_LUONG_LOG_TOI_DA_MB = 256;
+constexpr uint32_t DUNG_LUONG_TRONG_TOI_THIEU_MB = 32;
+constexpr uint8_t SO_MUC_HANG_DOI_LOG = 64;
+constexpr uint32_t CHU_KY_GHI_LO_LOG_MS = 500;
+constexpr uint32_t CHU_KY_THU_KET_NOI_LAI_SD_MS = 15000;
 
 constexpr uint8_t KENH_PWM_TRAI = 2;
 constexpr uint8_t KENH_PWM_PHAI = 3;
@@ -46,10 +59,10 @@ constexpr uint32_t CHU_KY_DIEU_KHIEN_MS = 20;
 constexpr uint32_t CHU_KY_TRANG_THAI_MS = 200;
 constexpr uint32_t CHU_KY_NHIP_TIM_MS = 300;
 constexpr uint32_t THOI_GIAN_WATCHDOG_MS = 1500;
-constexpr uint32_t THOI_GIAN_GIAI_PHONG_PHIEN_MS = 1500;
+constexpr uint32_t THOI_GIAN_GIAI_PHONG_PHIEN_MS = 6000;
 constexpr uint8_t TOI_DA_CLIENT_WEBSOCKET = 4;
 constexpr size_t DO_DAI_JSON_TOI_DA = 384;
-constexpr uint8_t SO_SU_KIEN_CHO_XU_LY = 12;
+constexpr uint8_t SO_SU_KIEN_CHO_XU_LY = 32;
 
 static_assert(((KENH_PWM_TRAI / 2) % 4) == TIMER_PWM_DONG_CO, "Kenh PWM trai phai nam tren Timer 1.");
 static_assert(((KENH_PWM_PHAI / 2) % 4) == TIMER_PWM_DONG_CO, "Kenh PWM phai phai nam tren Timer 1.");
