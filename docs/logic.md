@@ -54,7 +54,7 @@ File này là "bảng thông số gốc" quyết định toàn bộ chân cắm 
 ESP32 dùng bộ tạo xung phần cứng (LEDC) và chia tách Timer để động cơ và Servo không xung đột nhau:
 * **Động cơ Trái (Kênh A):** Chiều quay `AIN1 = 26`, `AIN2 = 27`; Xung tốc độ `PWMA = 25` (Kênh PWM 2, **Timer 1**).
 * **Động cơ Phải (Kênh B):** Chiều quay `BIN1 = 33`, `BIN2 = 14`; Xung tốc độ `PWMB = 32` (Kênh PWM 3, **Timer 1**).
-* **Tay gắp (Servo):** Chân tín hiệu `CHAN_SERVO = 18` (**Timer 0**, tần số $50\text{ Hz}$, xung từ $500\text{ }\mu\text{s}$ đến $2400\text{ }\mu\text{s}$).
+* **Tay gắp (Servo):** Chân tín hiệu `CHAN_SERVO = 22` (**Timer 0**, tần số $50\text{ Hz}$, xung từ $500\text{ }\mu\text{s}$ đến $2400\text{ }\mu\text{s}$).
 * **Tần số PWM động cơ:** $20000\text{ Hz}$ ($20\text{ kHz}$ - trên ngưỡng nghe của tai người để động cơ không bị rít), độ phân giải 8-bit (giá trị từ $0$ đến $255$).
 
 ### 2.2. Các hằng số thời gian & giới hạn hệ thống

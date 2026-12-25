@@ -15,6 +15,7 @@
       <div class="nhom-hud ket-noi-hud">
         <span id="trangThaiKetNoi" class="nhan-trang-thai dang-ngat">Đang ngắt kết nối</span>
         <span class="nhan-nho">Mạng <strong id="cheDoMang">—</strong></span>
+        <span id="trangThaiSd" class="nhan-trang-thai dang-ngat">SD: chưa nhận</span>
         <span id="hienThiPing" class="ping chua-co-ping">Ping — ms</span>
       </div>
       <div class="nhom-hud quyen-hud">
@@ -23,6 +24,7 @@
         <button id="nutDoiQuyen" class="nut nut-phu" type="button">Đổi quyền</button>
         <button id="nutCaiDat" class="nut nut-phu" type="button" disabled
                 title="Cân bằng bánh xe và giới hạn góc tay gắp; chỉ lưu tạm trong RAM">Cài đặt</button>
+        <button id="nutNhatKy" class="nut nut-phu an" type="button" disabled>Nhật ký</button>
         <button id="nutNhanQuyen" class="nut nut-nhan-quyen an" type="button">Nhận quyền lái</button>
         <button id="nutChiemQuyen" class="nut nut-chiem-quyen an" type="button">Chiếm quyền</button>
         <button id="nutNhaQuyen" class="nut nut-phu an" type="button">Nhả quyền</button>
@@ -247,6 +249,39 @@
       <p class="canh-bao-cai-dat">Firmware chỉ chấp nhận giới hạn góc nếu góc Servo hiện tại đang nằm trong khoảng mới chọn. Hãy kiểm tra góc hiện tại trước khi áp dụng.</p>
       <button class="nut nut-chinh" type="submit">Áp dụng trong RAM</button>
     </form>
+  </div>
+
+  <div id="lopNhatKy" class="lop-phu an" role="dialog" aria-modal="true" aria-labelledby="tieuDeNhatKy">
+    <section class="hop-thoai hop-nhat-ky">
+      <button id="nutDongNhatKy" class="nut-dong" type="button" aria-label="Đóng nhật ký">×</button>
+      <p class="nhan-muc">NHẬT KÝ THẺ SD</p>
+      <h2 id="tieuDeNhatKy">Lịch sử vận hành</h2>
+      <p id="thongTinNhatKy" class="thong-tin-nhat-ky">Đang tải thông tin thẻ…</p>
+      <div id="cacTabNhatKy" class="cac-tab-nhat-ky" role="tablist">
+        <button class="tab-nhat-ky dang-chon" data-nhom="su_kien" type="button">Sự kiện &amp; Sự cố</button>
+        <button class="tab-nhat-ky" data-nhom="dieu_khien" type="button">Điều khiển</button>
+      </div>
+      <div class="bo-loc-nhat-ky">
+        <label>Phiên<select id="chonPhienLog"></select></label>
+        <label>Tệp<select id="chonTepLog"></select></label>
+        <label>Mức độ<select id="locMucLog">
+          <option value="">Tất cả</option><option>THONG_TIN</option>
+          <option>CANH_BAO</option><option>LOI</option><option>NGHIEM_TRONG</option>
+        </select></label>
+        <label>Địa chỉ IP<input id="locIpLog" type="text" placeholder="Lọc theo IP (vd: 192.168.4.2)"></label>
+        <label class="loc-tu-khoa">Từ khóa<input id="locTuKhoaLog" type="search"></label>
+      </div>
+      <div class="nut-nhat-ky">
+        <button id="nutTaiLaiLog" class="nut nut-phu" type="button">Tải lại</button>
+        <button id="nutTaiCsvLog" class="nut nut-phu" type="button">Tải CSV (Excel)</button>
+        <button id="nutCuHonLog" class="nut nut-phu" type="button">Xem cũ hơn</button>
+        <button id="nutMoiNhatLog" class="nut nut-phu" type="button">Về mới nhất</button>
+      </div>
+      <div class="bang-nhat-ky-vung">
+        <table class="bang-nhat-ky"><thead id="dauBangLog"></thead><tbody id="thanBangLog"></tbody></table>
+      </div>
+      <p id="loiNhatKy" class="loi-nhat-ky" role="status" aria-live="polite"></p>
+    </section>
   </div>
 
   <div id="vungToast" class="vung-toast" aria-live="polite" aria-atomic="true"></div>

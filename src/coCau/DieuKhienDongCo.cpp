@@ -56,10 +56,10 @@ void DieuKhienDongCo::datLenh(int16_t ga, int16_t lai, int16_t xoay, uint8_t cap
         tocDoTrai = static_cast<float>(xoayHienTai) * HE_SO_XOAY_TAI_CHO;
         tocDoPhai = -static_cast<float>(xoayHienTai) * HE_SO_XOAY_TAI_CHO;
     } else if (abs(gaHienTai) > VUNG_CHET) {
-        if (laiHienTai > 0) {
+        if (laiHienTai > VUNG_CHET) {
             tocDoTrai = static_cast<float>(gaHienTai);
             tocDoPhai = static_cast<float>(gaHienTai) * (1.0f - static_cast<float>(laiHienTai) / 100.0f);
-        } else if (laiHienTai < 0) {
+        } else if (laiHienTai < -VUNG_CHET) {
             tocDoPhai = static_cast<float>(gaHienTai);
             tocDoTrai = static_cast<float>(gaHienTai) * (1.0f - static_cast<float>(abs(laiHienTai)) / 100.0f);
         } else {

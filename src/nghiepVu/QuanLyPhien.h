@@ -5,6 +5,7 @@
 
 #include "../coCau/DieuKhienDongCo.h"
 #include "../coCau/DieuKhienTayGap.h"
+#include "../luuTru/QuanLyLogSd.h"
 
 enum class VaiTro {
     ChuaXacThuc,
@@ -23,7 +24,10 @@ struct KetQuaXacThuc {
 
 class QuanLyPhien {
 public:
-    QuanLyPhien(DieuKhienDongCo &dieuKhienDongCo, DieuKhienTayGap &dieuKhienTayGap);
+    QuanLyPhien(
+        DieuKhienDongCo &dieuKhienDongCo,
+        DieuKhienTayGap &dieuKhienTayGap,
+        QuanLyLogSd &quanLyLogSd);
 
     void khoiTao();
     KetQuaXacThuc xacThuc(uint32_t idClient, const char *vaiTro, const char *maPin, uint32_t thoiGianHienTai);
@@ -55,11 +59,12 @@ private:
 
     int8_t timClient(uint32_t idClient) const;
     int8_t timChoTrong() const;
-    void dungCoCau();
+    void dungCoCau(const char *nguyenNhan);
     void giaiPhongChuLai(uint32_t idChuCu);
 
     DieuKhienDongCo &dieuKhienDongCo;
     DieuKhienTayGap &dieuKhienTayGap;
+    QuanLyLogSd &quanLyLogSd;
     PhienClient cacClient[4];
     uint32_t idNguoiDangDieuKhien;
     uint32_t thoiDiemNhipTimCuoi;

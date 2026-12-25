@@ -60,7 +60,7 @@ Ba điều cần nhớ:
 
 | Thành phần | Ai sử dụng | Trách nhiệm |
 |---|---|---|
-| Web UI trong `data/` | Người lái, Admin, người xem | Thu thao tác cảm ứng/bàn phím, gửi JSON, hiển thị telemetry. |
+| Web UI trong `web/` | Người lái, Admin, người xem | Thu thao tác cảm ứng/bàn phím, gửi JSON, hiển thị telemetry và nhật ký SD. |
 | Android trong tương lai | Người lái, Admin, người xem | Dùng cùng HTTP/REST và WebSocket JSON; không cần đổi logic cơ cấu trên ESP32. |
 | `QuanLyMang` | `setup()` và `loop()` | Chạy AP/STA, mDNS, DNS captive portal và cập nhật trạng thái mạng. |
 | `MayChuWeb` | Browser/App | Phục vụ HTTP, LittleFS, REST, WebSocket; giới hạn client và chuyển sự kiện qua Queue. |
@@ -90,9 +90,9 @@ Ba điều cần nhớ:
 | [`src/nghiepVu/QuanLyPhien.h`](../src/nghiepVu/QuanLyPhien.h), [`QuanLyPhien.cpp`](../src/nghiepVu/QuanLyPhien.cpp) | RBAC, chủ lái, nhận/chiếm/nhả quyền, watchdog, E-STOP. |
 | [`src/coCau/DieuKhienDongCo.h`](../src/coCau/DieuKhienDongCo.h), [`DieuKhienDongCo.cpp`](../src/coCau/DieuKhienDongCo.cpp) | Trộn lệnh lái, cấp số, ramp, PWM và dừng động cơ. |
 | [`src/coCau/DieuKhienTayGap.h`](../src/coCau/DieuKhienTayGap.h), [`DieuKhienTayGap.cpp`](../src/coCau/DieuKhienTayGap.cpp) | Giữ góc Servo, cập nhật góc theo vận tốc và giới hạn an toàn. |
-| [`data/index.html`](../data/index.html) | DOM, nhãn truy cập, slider và hộp thoại. |
-| [`data/giaoDien.css`](../data/giaoDien.css) | Hình thức và bố cục đáp ứng kích thước màn hình. |
-| [`data/giaoDien.js`](../data/giaoDien.js) | Trạng thái giao diện, WebSocket, điều khiển pointer/bàn phím, UI quyền và telemetry. |
+| [`web/index.html`](../web/index.html) | DOM, nhãn truy cập, slider và hộp thoại. |
+| [`web/giaoDien.css`](../web/giaoDien.css) | Hình thức và bố cục đáp ứng kích thước màn hình. |
+| [`web/giaoDien.js`](../web/giaoDien.js) | Trạng thái giao diện, WebSocket, điều khiển pointer/bàn phím, UI quyền và telemetry. |
 | [`platformio.ini`](../platformio.ini) | Board, framework, thư viện, phân vùng và filesystem. |
 
 ## 4. Khởi động và vòng lặp firmware
@@ -687,8 +687,8 @@ Vô lăng giới hạn hình ảnh ±135°; cả vô lăng và thanh ngang đề
 3. Giữ quyền và session trong `QuanLyPhien`; không để UI tự quyết định quyền.
 4. Cập nhật dữ liệu cơ cấu qua public method của `DieuKhienDongCo`/`DieuKhienTayGap`; không ghi GPIO từ callback mạng.
 5. Nếu có trạng thái mới, bổ sung telemetry, ánh xạ UI và tài liệu use case.
-6. Kiểm tra JavaScript bằng `node --check data\giaoDien.js`; build firmware `pio run -e robot_mini`; build UI `pio run -e robot_mini --target buildfs`.
-7. Chỉ nạp firmware khi C++/cấu hình firmware thay đổi; chỉ nạp `uploadfs` khi file trong `data/` thay đổi.
+6. Kiểm tra JavaScript bằng `node --check web\giaoDien.js`; build firmware `pio run -e robot_mini`; build UI `pio run -e robot_mini --target buildfs`.
+7. Chỉ nạp firmware khi C++/cấu hình firmware thay đổi; chỉ nạp `uploadfs` khi file trong `web/` thay đổi.
 
 ## 13. Giới hạn cần nhớ
 

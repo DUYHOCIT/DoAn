@@ -1,12 +1,17 @@
 #include "QuanLyPhien.h"
 
+#include <math.h>
 #include <string.h>
 
 #include "CauHinhPhanCung.h"
 
-QuanLyPhien::QuanLyPhien(DieuKhienDongCo &dieuKhienDongCoMoi, DieuKhienTayGap &dieuKhienTayGapMoi)
+QuanLyPhien::QuanLyPhien(
+    DieuKhienDongCo &dieuKhienDongCoMoi,
+    DieuKhienTayGap &dieuKhienTayGapMoi,
+    QuanLyLogSd &quanLyLogSdMoi)
     : dieuKhienDongCo(dieuKhienDongCoMoi),
       dieuKhienTayGap(dieuKhienTayGapMoi),
+      quanLyLogSd(quanLyLogSdMoi),
       idNguoiDangDieuKhien(0),
       thoiDiemNhipTimCuoi(0),
       thoiDiemMatKetNoi(0),
@@ -133,9 +138,8 @@ void QuanLyPhien::xuLyNgatKetNoi(uint32_t idClient, uint32_t thoiGianHienTai) {
     }
     if (coChuLai && idNguoiDangDieuKhien == idClient) {
         cacClient[viTri].dangHoatDong = false;
-        chuLaiMatKetNoi = true;
-        thoiDiemMatKetNoi = thoiGianHienTai;
-        dungCoCau();
+        dungCoCau("MAT_KET_NOI_CHU_LAI");
+        giaiPhongChuLai(idClient);
         return;
     }
     cacClient[viTri].id = 0;
@@ -149,13 +153,32 @@ void QuanLyPhien::capNhat(uint32_t thoiGianHienTai) {
             static_cast<int32_t>(THOI_GIAN_WATCHDOG_MS)) {
         chuLaiMatKetNoi = true;
         thoiDiemMatKetNoi = thoiGianHienTai;
-        dungCoCau();
+        const int8_t viTriChu = timClient(idNguoiDangDieuKhien);
+        const char *vaiTro = viTriChu >= 0 && cacClient[viTriChu].vaiTro == VaiTro::QuanTri
+            ? "QUAN_TRI" : "DIEU_KHIEN";
+        const char *trangThai = fabsf(dieuKhienDongCo.layTocDoTrai()) > 0.1f ||
+            fabsf(dieuKhienDongCo.layTocDoPhai()) > 0.1f ||
+            dieuKhienTayGap.layVanToc() != 0 ? "DANG_HOAT_DONG" : "CHO_LENH";
+        char chiTiet[48];
+        snprintf(chiTiet, sizeof(chiTiet), "qua_%lu_ms",
+                 static_cast<unsigned long>(THOI_GIAN_WATCHDOG_MS));
+        quanLyLogSd.ghiSuCo("LOI", "WATCHDOG_MAT_NHIP_TIM", trangThai,
+            idNguoiDangDieuKhien, "", vaiTro, chiTiet,
+            dieuKhienDongCo.layGa(), dieuKhienDongCo.layLai(),
+            dieuKhienDongCo.layXoay(), dieuKhienDongCo.layTocDoTrai(),
+            dieuKhienDongCo.layTocDoPhai(), dieuKhienDongCo.layPwmTrai(),
+            dieuKhienDongCo.layPwmPhai(), dieuKhienTayGap.layGocHienTai(),
+            dieuKhienTayGap.layVanToc(), dieuKhienDongCo.layCapSo(),
+            dungKhanCapDangKhoa, THOI_GIAN_WATCHDOG_MS, "");
+        dungCoCau("WATCHDOG_MAT_NHIP_TIM");
     }
 
     if (coChuLai && chuLaiMatKetNoi &&
         static_cast<int32_t>(thoiGianHienTai - thoiDiemMatKetNoi) >=
             static_cast<int32_t>(THOI_GIAN_GIAI_PHONG_PHIEN_MS)) {
         const uint32_t idChuCu = idNguoiDangDieuKhien;
+        quanLyLogSd.ghiSuKien("NGUOI_DUNG", "CANH_BAO",
+                              "GIAI_PHONG_PHIEN_LOI", idChuCu);
         giaiPhongChuLai(idChuCu);
     }
 }
@@ -180,6 +203,7 @@ bool QuanLyPhien::nhanQuyen(uint32_t idClient, const char *&maLoi) {
     thoiDiemNhipTimCuoi = millis();
     chuLaiMatKetNoi = false;
     coChuLai = true;
+    thoiDiemMatKetNoi = 0;
     maLoi = "duoc_cap_quyen";
     return true;
 }
@@ -192,11 +216,14 @@ bool QuanLyPhien::chiemQuyen(uint32_t idClient, uint32_t &idChuCu, const char *&
 
     idChuCu = coChuLai ? idNguoiDangDieuKhien : 0;
     if (idChuCu == idClient) {
+        thoiDiemNhipTimCuoi = millis();
+        chuLaiMatKetNoi = false;
+        thoiDiemMatKetNoi = 0;
         maLoi = "da_co_quyen_dieu_khien";
         return true;
     }
 
-    dungCoCau();
+    dungCoCau("ADMIN_CHIEM_QUYEN");
     if (coChuLai) {
         const int8_t viTriChuCu = timClient(idNguoiDangDieuKhien);
         if (viTriChuCu >= 0) {
@@ -215,6 +242,7 @@ bool QuanLyPhien::chiemQuyen(uint32_t idClient, uint32_t &idChuCu, const char *&
     thoiDiemNhipTimCuoi = millis();
     chuLaiMatKetNoi = false;
     coChuLai = true;
+    thoiDiemMatKetNoi = 0;
     maLoi = "da_chiem_quyen";
     return true;
 }
@@ -229,7 +257,7 @@ bool QuanLyPhien::thoatDieuKhien(uint32_t idClient, const char *&maLoi) {
     if (viTri >= 0 && cacClient[viTri].vaiTro != VaiTro::QuanTri) {
         cacClient[viTri].vaiTro = VaiTro::Xem;
     }
-    dungCoCau();
+    dungCoCau("NHA_QUYEN");
     giaiPhongChuLai(idClient);
     maLoi = "phien_da_trong";
     return true;
@@ -242,7 +270,7 @@ bool QuanLyPhien::yeuCauDungKhanCap(uint32_t idClient, const char *&maLoi) {
     }
 
     dungKhanCapDangKhoa = true;
-    dungCoCau();
+    dungCoCau("DUNG_KHAN_CAP");
     maLoi = "dung_khan_cap_da_khoa";
     return true;
 }
@@ -319,7 +347,8 @@ int8_t QuanLyPhien::timChoTrong() const {
     return -1;
 }
 
-void QuanLyPhien::dungCoCau() {
+void QuanLyPhien::dungCoCau(const char *nguyenNhan) {
+    (void)nguyenNhan;
     dieuKhienDongCo.dungNgay();
     dieuKhienTayGap.dungTaiCho();
 }

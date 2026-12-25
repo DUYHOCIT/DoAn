@@ -8,19 +8,23 @@
 #include "CauHinhPhanCung.h"
 
 class XuLyGiaoThuc;
+class QuanLyLogSd;
 
 class MayChuWeb {
 public:
     MayChuWeb();
 
     void datBoXuLy(XuLyGiaoThuc &boXuLy);
+    void datQuanLyLogSd(QuanLyLogSd &boQuanLy);
     bool khoiTao();
     void capNhat();
     bool littleFsSanSang() const;
     bool guiText(uint32_t idClient, const String &noiDung);
+    bool guiTextNeuRanh(uint32_t idClient, const String &noiDung);
 
 private:
     enum class LoaiSuKienWeb {
+        KetNoi,
         NhanDuLieu,
         NgatKetNoi
     };
@@ -29,6 +33,7 @@ private:
         LoaiSuKienWeb loai;
         uint32_t idClient;
         uint16_t doDai;
+        char ip[16];
         char duLieu[DO_DAI_JSON_TOI_DA + 1];
     };
 
@@ -58,8 +63,10 @@ private:
     AsyncWebSocket websocket;
     QueueHandle_t hangSuKienWeb;
     XuLyGiaoThuc *boXuLy;
+    QuanLyLogSd *boQuanLyLogSd;
     bool daKhoiTao;
     bool daMountLittleFs;
+    uint32_t thoiDiemGhiLoiWeb;
 };
 
 #endif

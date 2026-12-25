@@ -16,6 +16,7 @@ QuanLyMang::QuanLyMang()
 void QuanLyMang::khoiTao() {
     WiFi.persistent(false);
     WiFi.setAutoReconnect(false);
+    WiFi.setSleep(false);
     WiFi.mode(WIFI_STA);
 
 #if UU_TIEN_PHAT_WIFI_AP

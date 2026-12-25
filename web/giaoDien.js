@@ -1,9 +1,14 @@
 "use strict";
 
 const GOC_VO_LANG_TOI_DA = 135;
+const HEADER_LOG_MAC_DINH = {
+  su_kien: ["stt", "thoi_gian", "uptime_ms", "muc", "nhom", "su_kien", "ip", "vai_tro", "chi_tiet", "ram_trong"],
+  dieu_khien: ["stt", "thoi_gian", "uptime_ms", "muc", "su_kien", "ip", "cap_so", "ga", "lai", "xoay", "goc_servo", "chi_tiet"]
+};
 
 const phanTu = {
   trangThaiKetNoi: document.getElementById("trangThaiKetNoi"),
+  trangThaiSd: document.getElementById("trangThaiSd"),
   cheDoMang: document.getElementById("cheDoMang"),
   hienThiPing: document.getElementById("hienThiPing"),
   vaiTroHienThi: document.getElementById("vaiTroHienThi"),
@@ -14,6 +19,7 @@ const phanTu = {
   nutNhaQuyen: document.getElementById("nutNhaQuyen"),
   nutToanManHinh: document.getElementById("nutToanManHinh"),
   nutEstop: document.getElementById("nutEstop"),
+  nutNhatKy: document.getElementById("nutNhatKy"),
   trangThaiRobot: document.getElementById("trangThaiRobot"),
   tocDoTrungBinh: document.getElementById("tocDoTrungBinh"),
   kimDongHo: document.getElementById("kimDongHo"),
@@ -36,6 +42,21 @@ const phanTu = {
   lopCaiDat: document.getElementById("lopCaiDat"),
   bieuMauCaiDat: document.getElementById("bieuMauCaiDat"),
   nutDongCaiDat: document.getElementById("nutDongCaiDat"),
+  lopNhatKy: document.getElementById("lopNhatKy"),
+  nutDongNhatKy: document.getElementById("nutDongNhatKy"),
+  thongTinNhatKy: document.getElementById("thongTinNhatKy"),
+  chonPhienLog: document.getElementById("chonPhienLog"),
+  chonTepLog: document.getElementById("chonTepLog"),
+  locMucLog: document.getElementById("locMucLog"),
+  locIpLog: document.getElementById("locIpLog"),
+  locTuKhoaLog: document.getElementById("locTuKhoaLog"),
+  nutTaiLaiLog: document.getElementById("nutTaiLaiLog"),
+  nutTaiCsvLog: document.getElementById("nutTaiCsvLog"),
+  nutCuHonLog: document.getElementById("nutCuHonLog"),
+  nutMoiNhatLog: document.getElementById("nutMoiNhatLog"),
+  dauBangLog: document.getElementById("dauBangLog"),
+  thanBangLog: document.getElementById("thanBangLog"),
+  loiNhatKy: document.getElementById("loiNhatKy"),
   heSoTrai: document.getElementById("heSoTrai"),
   heSoPhai: document.getElementById("heSoPhai"),
   gocKepAnToan: document.getElementById("gocKepAnToan"),
@@ -74,6 +95,14 @@ const trangThaiDieuKhien = {
   capSo: 2,
   msTuNhipTimCuoi: 0,
   dungKhanCap: false,
+  sdSanSang: false,
+  trangThaiSd: "KHONG_CO_THE",
+  nhomLog: "su_kien",
+  dangTaiNhatKy: false,
+  maYeuCauLog: 0,
+  conTroLog: 0,
+  conTroTiepTheoLog: 0,
+  cacTepLog: [],
   ga: 0,
   lai: 0,
   xoay: 0,
@@ -178,6 +207,17 @@ function capNhatHud() {
   }
 
   phanTu.cheDoMang.textContent = trangThaiDieuKhien.cheDoMang || "—";
+  const mauSd = trangThaiDieuKhien.trangThaiSd === "SAN_SANG"
+    ? "dang-noi"
+    : trangThaiDieuKhien.trangThaiSd === "DAY"
+      ? "dang-ket-noi"
+      : "dang-ngat";
+  phanTu.trangThaiSd.textContent = "SD: " +
+    (trangThaiDieuKhien.trangThaiSd === "SAN_SANG" ? "sẵn sàng" :
+      trangThaiDieuKhien.trangThaiSd === "DAY" ? "đầy" :
+        trangThaiDieuKhien.trangThaiSd === "LOI_GHI" ? "lỗi ghi" :
+          trangThaiDieuKhien.trangThaiSd === "LOI_MOUNT" ? "lỗi mount" : "chưa nhận");
+  phanTu.trangThaiSd.className = "nhan-trang-thai " + mauSd;
   phanTu.vaiTroHienThi.textContent = tenVaiTro(trangThaiDieuKhien.vaiTro);
   phanTu.chuLaiHienThi.textContent = trangThaiDieuKhien.idNguoiDangDieuKhien === null
     ? "Trống"
@@ -190,6 +230,8 @@ function capNhatHud() {
   phanTu.nutChiemQuyen.classList.toggle("an", !(laAdmin() && !dangLaChuLai()));
   phanTu.nutNhaQuyen.classList.toggle("an", !dangLaChuLai());
   phanTu.nutCaiDat.disabled = !laKetNoi || !laAdmin();
+  phanTu.nutNhatKy.classList.toggle("an", !laAdmin());
+  phanTu.nutNhatKy.disabled = !laKetNoi || !laAdmin();
 
   if (trangThaiDieuKhien.dungKhanCap) {
     phanTu.nutEstop.textContent = "Mở khóa (Admin)";
@@ -375,6 +417,9 @@ function guiNhipTim() {
 }
 
 function capNhatTheoTrangThai(duLieu) {
+  trangThaiDieuKhien.sdSanSang = duLieu.sdSanSang === true;
+  trangThaiDieuKhien.trangThaiSd =
+    typeof duLieu.trangThaiSd === "string" ? duLieu.trangThaiSd : "KHONG_CO_THE";
   if (typeof duLieu.trangThai === "string") {
     trangThaiDieuKhien.trangThai = duLieu.trangThai;
   }
@@ -537,7 +582,9 @@ function moSocket() {
     }
     const goiXacThuc = {
       loai: "xac_thuc",
-      vaiTro: trangThaiDieuKhien.vaiTroYeuCau
+      vaiTro: trangThaiDieuKhien.vaiTroYeuCau,
+      thoiGianThucSec: Math.floor(Date.now() / 1000),
+      muiGioPhut: -new Date().getTimezoneOffset()
     };
     if (trangThaiDieuKhien.vaiTroYeuCau !== "XEM") {
       goiXacThuc.maPin = trangThaiDieuKhien.maPinChoKetNoi;
@@ -568,6 +615,8 @@ function moSocket() {
     if (trangThaiDieuKhien.socket !== socketMoi) {
       return;
     }
+    phanTu.lopNhatKy.classList.add("an");
+    phanTu.lopCaiDat.classList.add("an");
     trangThaiDieuKhien.socket = null;
     trangThaiDieuKhien.idClient = "";
     trangThaiDieuKhien.vaiTro = "";
@@ -921,6 +970,10 @@ function layPhimDieuKhien(suKien) {
 }
 
 function xuLyPhimXuong(suKien) {
+  const coHopThoaiMo = !phanTu.lopDangNhap.classList.contains("an") ||
+    !phanTu.lopCaiDat.classList.contains("an") ||
+    !phanTu.lopNhatKy.classList.contains("an");
+  if (coHopThoaiMo && suKien.code !== "Space") return;
   const phanTuDangNhap = suKien.target instanceof HTMLElement &&
     (suKien.target.matches("input, select, textarea") ||
       suKien.target.isContentEditable);
@@ -980,7 +1033,7 @@ function datCapSo(capSo) {
   document.querySelectorAll(".nut-cap-so").forEach(function (nut) {
     nut.classList.toggle("dang-chon", Number(nut.dataset.capSo) === capSo);
   });
-  guiDieuKhien(false);
+  guiDieuKhien(true);
 }
 
 function xuLyNutEstop() {
@@ -989,16 +1042,13 @@ function xuLyNutEstop() {
       hienThiToast("Chỉ Admin mới được mở khóa dừng khẩn cấp.", "loi");
       return;
     }
-    let maPinAdmin = trangThaiDieuKhien.maPinAdminDaNhap;
-    if (!maPinAdmin) {
-      maPinAdmin = window.prompt("Nhập mã PIN Admin để mở khóa dừng khẩn cấp:");
-    }
+    const maPinAdmin = trangThaiDieuKhien.maPinAdminDaNhap;
     if (typeof maPinAdmin !== "string" || maPinAdmin.trim() === "") {
-      hienThiToast("Chưa nhập mã PIN Admin; robot vẫn đang khóa an toàn.", "loi");
+      hienThiToast("Hãy đăng nhập lại Admin để mở khóa dừng khẩn cấp.", "loi");
+      moHopDangNhap();
       return;
     }
-    maPinAdmin = maPinAdmin.trim();
-    guiJson({ loai: "mo_khoa", maPin: maPinAdmin });
+    guiJson({ loai: "mo_khoa", maPin: maPinAdmin.trim() });
   } else if (laAdmin() || dangLaChuLai()) {
     dungTatCaCanGat(false, false);
     guiJson({ loai: "dung_khan_cap" });
@@ -1081,6 +1131,245 @@ function xuLyMatTieuDiem() {
   dungTatCaCanGat(true, false);
 }
 
+async function guiYeuCauLog(duongDan, tuyChon) {
+  const headers = Object.assign({}, tuyChon && tuyChon.headers ? tuyChon.headers : {}, {
+    "X-Ma-Pin": trangThaiDieuKhien.maPinAdminDaNhap
+  });
+  const phanHoi = await fetch(duongDan, Object.assign({}, tuyChon || {}, { headers: headers }));
+  if (!phanHoi.ok) {
+    const thongDiep = await phanHoi.text();
+    throw new Error("HTTP " + phanHoi.status + (thongDiep ? ": " + thongDiep : ""));
+  }
+  return phanHoi;
+}
+
+async function napThongTinNhatKy() {
+  const phanHoi = await guiYeuCauLog("/api/log/thong-tin");
+  const duLieu = await phanHoi.json();
+  phanTu.thongTinNhatKy.textContent =
+    "Thẻ " + (duLieu.loaiThe || "không rõ") + " · còn " +
+    Number(duLieu.conTrongMb || 0) + " / " + Number(duLieu.tongMb || 0) +
+    " MB · phiên " + (duLieu.phienHienTai || "—") + " · đã ghi " +
+    Number(duLieu.soBanGhiDaGhi || 0) + " / bỏ qua " +
+    Number(duLieu.soBanGhiBiBoQua || 0);
+}
+
+async function napDanhSachPhienLog() {
+  const phanHoi = await guiYeuCauLog("/api/log/phien");
+  const duLieu = await phanHoi.json();
+  const phienHienTai = phanTu.chonPhienLog.value;
+  phanTu.chonPhienLog.replaceChildren();
+  (duLieu.danhSach || []).forEach(function (muc) {
+    const luaChon = document.createElement("option");
+    luaChon.value = muc.phien;
+    luaChon.textContent = muc.phien;
+    phanTu.chonPhienLog.appendChild(luaChon);
+  });
+  if (phanTu.chonPhienLog.options.length) {
+    const vanCon = Array.from(phanTu.chonPhienLog.options)
+      .some(function (luaChon) { return luaChon.value === phienHienTai; });
+    phanTu.chonPhienLog.value = vanCon ? phienHienTai :
+      (duLieu.danhSach[0] && duLieu.danhSach[0].phien) || "";
+  }
+  trangThaiDieuKhien.cacTepLog = duLieu.danhSach || [];
+  napLuaChonTepLog();
+}
+
+function napLuaChonTepLog() {
+  const tepTruoc = phanTu.chonTepLog.value;
+  const phien = trangThaiDieuKhien.cacTepLog.find(function (muc) {
+    return muc.phien === phanTu.chonPhienLog.value;
+  });
+  const tepHopLe = phien ? (phien.tep || []).filter(function (tep) {
+    return tep.ten.indexOf(trangThaiDieuKhien.nhomLog + "_") === 0;
+  }).sort(function (a, b) {
+    const soA = Number((a.ten.match(/_(\d+)\.csv$/) || [])[1] || 0);
+    const soB = Number((b.ten.match(/_(\d+)\.csv$/) || [])[1] || 0);
+    return soB - soA;
+  }) : [];
+  phanTu.chonTepLog.replaceChildren();
+  const moiNhat = document.createElement("option");
+  moiNhat.value = "";
+  moiNhat.textContent = "Tệp mới nhất";
+  phanTu.chonTepLog.appendChild(moiNhat);
+  tepHopLe.forEach(function (tep) {
+    const luaChon = document.createElement("option");
+    luaChon.value = tep.ten;
+    luaChon.textContent = tep.ten + " (" + tep.kichThuocByte + " byte)";
+    phanTu.chonTepLog.appendChild(luaChon);
+  });
+  phanTu.chonTepLog.disabled = tepHopLe.length === 0;
+  const vanConTep = tepHopLe.some(function (tep) { return tep.ten === tepTruoc; });
+  phanTu.chonTepLog.value = vanConTep ? tepTruoc : "";
+}
+
+function taoUrlXemLog() {
+  const thamSo = new URLSearchParams({
+    nhom: trangThaiDieuKhien.nhomLog,
+    gioiHan: "30",
+    conTro: String(trangThaiDieuKhien.conTroLog)
+  });
+  if (phanTu.chonPhienLog.value) thamSo.set("phien", phanTu.chonPhienLog.value);
+  if (phanTu.chonTepLog.value) thamSo.set("tep", phanTu.chonTepLog.value);
+  if (phanTu.locMucLog.value) thamSo.set("muc", phanTu.locMucLog.value);
+  if (phanTu.locIpLog.value.trim()) thamSo.set("ip", phanTu.locIpLog.value.trim());
+  if (phanTu.locTuKhoaLog.value.trim()) thamSo.set("tuKhoa", phanTu.locTuKhoaLog.value.trim());
+  return "/api/log/xem?" + thamSo.toString();
+}
+
+function taoDongMoRongLog(cot, duLieu) {
+  const hangChiTiet = document.createElement("tr");
+  const o = document.createElement("td");
+  o.colSpan = Math.max(cot.length, 1);
+  const danhSach = document.createElement("dl");
+  danhSach.className = "chi-tiet-snapshot";
+  cot.forEach(function (tenCot, viTri) {
+    const ten = document.createElement("dt");
+    const giaTri = document.createElement("dd");
+    ten.textContent = tenCot;
+    giaTri.textContent = duLieu[viTri] || "";
+    danhSach.append(ten, giaTri);
+  });
+  o.appendChild(danhSach);
+  hangChiTiet.appendChild(o);
+  return hangChiTiet;
+}
+
+function hienThiBangNhatKy(duLieu, lamMoi) {
+  const cacCot = Array.isArray(duLieu.cot) && duLieu.cot.length > 0
+    ? duLieu.cot
+    : (HEADER_LOG_MAC_DINH[trangThaiDieuKhien.nhomLog] || []);
+  if (lamMoi) {
+    phanTu.dauBangLog.replaceChildren();
+    phanTu.thanBangLog.replaceChildren();
+    const hangTieuDe = document.createElement("tr");
+    cacCot.forEach(function (tenCot) {
+      const o = document.createElement("th");
+      o.textContent = tenCot;
+      hangTieuDe.appendChild(o);
+    });
+    phanTu.dauBangLog.appendChild(hangTieuDe);
+  }
+  const cacDong = Array.isArray(duLieu.danhSach) ? duLieu.danhSach : [];
+  if (lamMoi && cacDong.length === 0) {
+    const hangRong = document.createElement("tr");
+    const oRong = document.createElement("td");
+    oRong.colSpan = Math.max(cacCot.length, 1);
+    oRong.textContent = "Chưa có bản ghi nào.";
+    hangRong.appendChild(oRong);
+    phanTu.thanBangLog.appendChild(hangRong);
+  }
+  cacDong.forEach(function (giaTriHang) {
+    const hang = document.createElement("tr");
+    giaTriHang.forEach(function (giaTri, viTri) {
+      const o = document.createElement("td");
+      o.textContent = giaTri;
+      if (cacCot[viTri] === "muc") {
+        o.className = "muc-" + String(giaTri).toLowerCase();
+      }
+      hang.appendChild(o);
+    });
+    if (trangThaiDieuKhien.nhomLog === "su_kien") {
+      hang.addEventListener("click", function () {
+        const hangSau = hang.nextElementSibling;
+        if (hangSau && hangSau.classList.contains("hang-chi-tiet-log")) {
+          hangSau.remove();
+        } else {
+          const moRong = taoDongMoRongLog(cacCot, giaTriHang);
+          moRong.className = "hang-chi-tiet-log";
+          hang.after(moRong);
+        }
+      });
+    }
+    phanTu.thanBangLog.appendChild(hang);
+  });
+  trangThaiDieuKhien.conTroTiepTheoLog = Number(duLieu.conTroTiepTheo || 0);
+  phanTu.nutCuHonLog.disabled = trangThaiDieuKhien.conTroTiepTheoLog === 0;
+}
+
+async function taiDuLieuNhatKy(lamMoi) {
+  const maYeuCau = ++trangThaiDieuKhien.maYeuCauLog;
+  if (lamMoi) trangThaiDieuKhien.conTroLog = 0;
+  phanTu.loiNhatKy.textContent = "";
+  phanTu.nutCuHonLog.disabled = true;
+  if (lamMoi) {
+    phanTu.dauBangLog.replaceChildren();
+    phanTu.thanBangLog.replaceChildren();
+  }
+  try {
+    const phanHoi = await guiYeuCauLog(taoUrlXemLog());
+    const duLieu = await phanHoi.json();
+    if (maYeuCau !== trangThaiDieuKhien.maYeuCauLog) return;
+    hienThiBangNhatKy(duLieu, lamMoi);
+    trangThaiDieuKhien.conTroLog = trangThaiDieuKhien.conTroTiepTheoLog;
+  } catch (loi) {
+    if (maYeuCau !== trangThaiDieuKhien.maYeuCauLog) return;
+    phanTu.loiNhatKy.textContent = "Không tải được nhật ký: " + loi.message;
+  }
+}
+
+async function napDuLieuNhatKy(lamMoi) {
+  trangThaiDieuKhien.dangTaiNhatKy = true;
+  try {
+    await taiDuLieuNhatKy(lamMoi);
+  } finally {
+    trangThaiDieuKhien.dangTaiNhatKy = false;
+  }
+}
+
+async function moNhatKy() {
+  if (!laAdmin() || !laSocketMo() || trangThaiDieuKhien.dangTaiNhatKy) return;
+  phanTu.lopNhatKy.classList.remove("an");
+  phanTu.loiNhatKy.textContent = "";
+  trangThaiDieuKhien.dangTaiNhatKy = true;
+  try {
+    await napThongTinNhatKy();
+    await napDanhSachPhienLog();
+    await taiDuLieuNhatKy(true);
+  } catch (loi) {
+    phanTu.loiNhatKy.textContent = "Không đọc được thông tin thẻ SD: " + loi.message;
+  } finally {
+    trangThaiDieuKhien.dangTaiNhatKy = false;
+  }
+}
+
+async function taiCsvNhatKy() {
+  if (!laAdmin() || !phanTu.chonPhienLog.value) return;
+  const phien = trangThaiDieuKhien.cacTepLog.find(function (muc) {
+    return muc.phien === phanTu.chonPhienLog.value;
+  });
+  const tepMoiNhat = phien && (phien.tep || []).filter(function (tep) {
+    return tep.ten.indexOf(trangThaiDieuKhien.nhomLog + "_") === 0;
+  }).sort(function (a, b) {
+    const soA = Number((a.ten.match(/_(\d+)\.csv$/) || [])[1] || 0);
+    const soB = Number((b.ten.match(/_(\d+)\.csv$/) || [])[1] || 0);
+    return soB - soA;
+  })[0];
+  const tenTep = phanTu.chonTepLog.value || (tepMoiNhat && tepMoiNhat.ten) || "";
+  const thamSo = new URLSearchParams({
+    phien: phanTu.chonPhienLog.value,
+    tep: tenTep
+  });
+  if (!tenTep) {
+    phanTu.loiNhatKy.textContent = "Chọn một tệp CSV trước khi tải xuống.";
+    return;
+  }
+  try {
+    const phanHoi = await guiYeuCauLog("/api/log/tai?" + thamSo.toString());
+    const tep = await phanHoi.blob();
+    const url = URL.createObjectURL(tep);
+    const lienKet = document.createElement("a");
+    lienKet.href = url;
+    lienKet.download = phanTu.chonPhienLog.value + "_" + tenTep;
+    document.body.appendChild(lienKet);
+    lienKet.click();
+    lienKet.remove();
+    URL.revokeObjectURL(url);
+  } catch (loi) {
+    phanTu.loiNhatKy.textContent = "Không tải được CSV: " + loi.message;
+  }
+}
+
 function dangToanManHinh() {
   return Boolean(document.fullscreenElement || document.webkitFullscreenElement);
 }
@@ -1130,6 +1419,59 @@ function ganSuKienGiaoDien() {
   phanTu.nutToanManHinh.addEventListener("click", xuLyToanManHinh);
   phanTu.nutEstop.addEventListener("click", xuLyNutEstop);
   phanTu.nutCaiDat.addEventListener("click", moCaiDatRam);
+  phanTu.nutNhatKy.addEventListener("click", moNhatKy);
+  phanTu.nutDongNhatKy.addEventListener("click", function () {
+    phanTu.lopNhatKy.classList.add("an");
+  });
+  document.querySelectorAll(".tab-nhat-ky").forEach(function (nut) {
+    nut.addEventListener("click", function () {
+      document.querySelectorAll(".tab-nhat-ky").forEach(function (tab) {
+        tab.classList.toggle("dang-chon", tab === nut);
+      });
+      trangThaiDieuKhien.nhomLog =
+        nut.dataset.nhom === "su_kien" || nut.dataset.nhom === "dieu_khien"
+          ? nut.dataset.nhom : "su_kien";
+      napLuaChonTepLog();
+      napDuLieuNhatKy(true);
+    });
+  });
+  phanTu.chonPhienLog.addEventListener("change", function () {
+    napLuaChonTepLog();
+    napDuLieuNhatKy(true);
+  });
+  phanTu.chonTepLog.addEventListener("change", function () { napDuLieuNhatKy(true); });
+  phanTu.locMucLog.addEventListener("change", function () { napDuLieuNhatKy(true); });
+  phanTu.locIpLog.addEventListener("change", function () { napDuLieuNhatKy(true); });
+  phanTu.locTuKhoaLog.addEventListener("change", function () { napDuLieuNhatKy(true); });
+  [phanTu.locIpLog, phanTu.locTuKhoaLog].forEach(function (oNhap) {
+    oNhap.addEventListener("keydown", function (suKien) {
+      if (suKien.key === "Enter") {
+        suKien.preventDefault();
+        napDuLieuNhatKy(true);
+      }
+    });
+  });
+  phanTu.nutTaiLaiLog.addEventListener("click", async function () {
+    if (trangThaiDieuKhien.dangTaiNhatKy) return;
+    trangThaiDieuKhien.dangTaiNhatKy = true;
+    try {
+      await napThongTinNhatKy();
+      await napDanhSachPhienLog();
+      await taiDuLieuNhatKy(true);
+    } catch (loi) {
+      phanTu.loiNhatKy.textContent = "Không thể tải lại: " + loi.message;
+    } finally {
+      trangThaiDieuKhien.dangTaiNhatKy = false;
+    }
+  });
+  phanTu.nutCuHonLog.addEventListener("click", function () {
+    if (trangThaiDieuKhien.conTroTiepTheoLog > 0) {
+      trangThaiDieuKhien.conTroLog = trangThaiDieuKhien.conTroTiepTheoLog;
+      napDuLieuNhatKy(false);
+    }
+  });
+  phanTu.nutMoiNhatLog.addEventListener("click", function () { napDuLieuNhatKy(true); });
+  phanTu.nutTaiCsvLog.addEventListener("click", taiCsvNhatKy);
   phanTu.bieuMauCaiDat.addEventListener("submit", xuLyLuuCaiDat);
   phanTu.nutDongCaiDat.addEventListener("click", function () {
     phanTu.lopCaiDat.classList.add("an");

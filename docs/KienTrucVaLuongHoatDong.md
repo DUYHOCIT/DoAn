@@ -34,12 +34,15 @@ RobotESP32/
 │   │   ├── XuLyGiaoThuc.cpp
 │   │   ├── QuanLyPhien.h
 │   │   └── QuanLyPhien.cpp
+│   ├── luuTru/
+│   │   ├── QuanLyLogSd.h
+│   │   └── QuanLyLogSd.cpp
 │   └── coCau/
 │       ├── DieuKhienDongCo.h
 │       ├── DieuKhienDongCo.cpp
 │       ├── DieuKhienTayGap.h
 │       └── DieuKhienTayGap.cpp
-├── data/
+├── web/
 │   ├── index.html
 │   ├── giaoDien.css
 │   └── giaoDien.js
@@ -62,9 +65,10 @@ Thư mục `.pio/` được PlatformIO sinh ra khi biên dịch và bị loại 
 | `src/nghiepVu/QuanLyPhien.*` | Vai trò, xác thực PIN, chủ lái, chiếm/nhận/nhả quyền, watchdog và E-STOP. |
 | `src/coCau/DieuKhienDongCo.*` | Trộn ga/lái/xoay, cấp số, cân bằng bánh, ramp, chiều quay và PWM. |
 | `src/coCau/DieuKhienTayGap.*` | Điều khiển vận tốc Servo, giới hạn góc và đổi góc thành xung micro giây. |
-| `data/index.html` | Cấu trúc buồng lái, cần điều khiển, trạng thái và hộp thoại. |
-| `data/giaoDien.css` | Giao diện và bố cục đáp ứng desktop, điện thoại dọc/ngang. |
-| `data/giaoDien.js` | Kết nối WebSocket, gửi lệnh, heartbeat, nhận trạng thái, điều khiển cảm ứng/bàn phím và dừng an toàn. |
+| `src/luuTru/QuanLyLogSd.*` | Mount microSD, hàng đợi ghi CSV, quản lý phiên và API nhật ký có xác thực Admin. |
+| `web/index.html` | Cấu trúc buồng lái, cần điều khiển, trạng thái và hộp thoại nhật ký. |
+| `web/giaoDien.css` | Giao diện và bố cục đáp ứng desktop, điện thoại dọc/ngang. |
+| `web/giaoDien.js` | Kết nối WebSocket, gửi lệnh, heartbeat, nhận trạng thái, điều khiển cảm ứng/bàn phím và truy vấn nhật ký SD. |
 
 ### Cấu hình PlatformIO
 
@@ -80,7 +84,7 @@ Môi trường build là `robot_mini`; nền tảng `espressif32@6.9.0`, framewo
 | `CHAN_BIN1` | 33 | TB6612FNG, chiều động cơ B / bánh phải |
 | `CHAN_BIN2` | 14 | TB6612FNG, chiều động cơ B / bánh phải |
 | `CHAN_PWMB` | 32 | TB6612FNG, PWM động cơ B / bánh phải |
-| `CHAN_SERVO` | 18 | Tín hiệu Servo SG90 |
+| `CHAN_SERVO` | 22 | Tín hiệu Servo SG90 |
 | `STBY` | Không nối GPIO | Nối cứng lên HIGH (3,3 V) để bật TB6612FNG |
 
 Hai kênh PWM động cơ dùng tần số 20 kHz và độ phân giải 8 bit. Servo dùng Timer PWM riêng ở 50 Hz. Sơ đồ nguồn, dòng định mức và bố trí dây không được cấu hình trong firmware; khi lắp cần chọn nguồn phù hợp với động cơ/Servo và nối chung GND giữa ESP32, driver và nguồn tín hiệu.
@@ -192,10 +196,16 @@ Các giá trị `cheDoMang` được báo qua telemetry gồm `DANG_KHOI_DONG`, 
 | `/giaoDien.css` | Phục vụ stylesheet |
 | `/giaoDien.js` | Phục vụ mã giao diện |
 | `/api/trang-thai` | Trả JSON trạng thái nhanh |
+| `/api/log/thong-tin` | Thông tin thẻ SD; yêu cầu `X-Ma-Pin` Admin |
+| `/api/log/phien` | Danh sách phiên/tệp và xóa phiên cũ; yêu cầu `X-Ma-Pin` Admin |
+| `/api/log/xem` | Đọc ngược CSV theo cursor; yêu cầu `X-Ma-Pin` Admin |
+| `/api/log/tai` | Tải CSV theo khối; yêu cầu `X-Ma-Pin` Admin |
 | `/ws` | WebSocket thời gian thực |
 | Đường dẫn chưa khai báo | Trả `index.html` để hỗ trợ captive portal |
 
 Nếu LittleFS chưa mount, route tệp giao diện và fallback trả HTTP 503. Máy chủ vẫn đăng ký REST và WebSocket. Khung WebSocket phải là một frame văn bản hoàn chỉnh; frame nhị phân, phân mảnh hoặc dài hơn giới hạn bị từ chối. Khi hàng đợi đầy, client nhận lỗi `hang_xu_ly_day`.
+
+`/api/log/xem` dùng nhóm `su_kien` hoặc `dieu_khien`, mặc định trả 30 dòng/lần (tối đa 50) và hỗ trợ lọc `ip` theo chuỗi con không phân biệt hoa thường.
 
 ## 7. Điều khiển cơ cấu
 
@@ -311,7 +321,7 @@ Khi cửa sổ mất focus, tab bị ẩn hoặc menu chuột phải được g�
 
 | `loai` | Trường và điều kiện |
 |---|---|
-| `xac_thuc` | `vaiTro`: `QUAN_TRI`, `DIEU_KHIEN` hoặc `XEM`; `maPin` bắt buộc đúng với Admin/Operator, không cần cho Viewer. |
+| `xac_thuc` | `vaiTro`: `QUAN_TRI`, `DIEU_KHIEN` hoặc `XEM`; `maPin` bắt buộc đúng với Admin/Operator, không cần cho Viewer. Có thể gửi thêm cặp `thoiGianThucSec` và `muiGioPhut` để đồng bộ thời gian log trong RAM. |
 | `dieu_khien` | Bắt buộc `ga`, `lai`, `xoay`, `vanTocGap` trong `[-100,100]`, `capSo` là số nguyên 1–3. Chỉ chủ lái được điều khiển. |
 | `nhip_tim` | `thoiGianGuiMs` là số nguyên không âm; heartbeat của chủ lái làm mới watchdog (gói `dieu_khien` hợp lệ của chủ lái cũng làm mới); mọi socket đều nhận `pong`. |
 | `dung_khan_cap` | Không có trường khác; chỉ Admin hoặc chủ lái hiện tại, đã xác thực, được gửi. |
@@ -526,12 +536,12 @@ Nếu khởi tạo không thành công, cờ `online` vẫn false và lệnh đi
 
 ## 13. Bộ nhớ, nhật ký và cấu hình
 
-- Firmware không có chức năng lưu nhật ký sự kiện và không ghi dữ liệu vận hành xuống Flash, EEPROM, Preferences hoặc LittleFS.
+- Nhật ký CSV được ghi vào thẻ microSD trong `/robot_logs_v2/`; firmware không ghi dữ liệu vận hành xuống Flash, EEPROM, Preferences hoặc LittleFS.
 - LittleFS chỉ chứa và phục vụ `index.html`, `giaoDien.css`, `giaoDien.js`; firmware mount với `LittleFS.begin(false)` nên không tự format khi lỗi.
 - `WiFi.persistent(false)` ngăn lưu cấu hình Wi-Fi qua NVS. PIN, cân bằng bánh, giới hạn góc và trạng thái phiên nằm trong mã cấu hình hoặc RAM.
 - Tham số Admin thay đổi qua `cau_hinh_ram` chỉ tồn tại tới khi khởi động lại.
-- Firmware có các dòng `Serial` phục vụ chẩn đoán khởi động, mạng và kết quả khởi tạo; đây không phải hệ thống nhật ký lưu trữ.
-- Trong `XuLyGiaoThuc.cpp` có một comment đánh dấu vị trí có thể mở rộng module thẻ SD sau này; hiện không có thao tác ghi thẻ.
+- `QuanLyLogSd` dùng hàng đợi RAM và task ghi riêng trên Core 1. Log được gộp thành hai file `su_kien_*.csv` và `dieu_khien_*.csv`; mỗi lô mở một file cho từng nhóm, không mở/đóng theo từng dòng. Kiểm tra/dọn dẹp dung lượng chỉ chạy lúc mount và chu kỳ 5 phút; đường ghi lô không gọi lại các phép quét/dọn dẹp chậm. Trạng thái SD dùng spinlock riêng để `loop()` đọc tức thì mà không khóa chờ ghi SPI. Lỗi SD không ảnh hưởng cờ sẵn sàng cơ cấu; API đọc, tải và xóa log yêu cầu PIN Admin qua `X-Ma-Pin`.
+- Serial báo trạng thái mount/self-test SD lúc khởi động; nhật ký sự kiện được ghi thành CSV trên thẻ, không ghi vào Flash.
 
 ## 14. Biên dịch và nạp
 
